@@ -1,0 +1,34 @@
+{
+  "case_id": "aspirin-cox2",
+  "title": "Aspirin docking to COX-2",
+  "description": "Public proof-of-concept case for visualizing aspirin or aspirin-like ligand poses against COX-2/PTGS2. This is not a clinical or therapeutic claim.",
+  "protein": {
+    "name": "COX-2 / PTGS2",
+    "source": "rcsb_pdb",
+    "pdb_id": "5F19",
+    "notes": "Replace with another public PDB ID when testing a different COX-2 structure or substrate-bound case."
+  },
+  "ligand": {
+    "name": "aspirin",
+    "component_id": "AIN",
+    "pubchem_cid": 2244,
+    "notes": "AIN is the RCSB chemical component commonly used for acetylsalicylic acid. PubChem CID 2244 is aspirin."
+  },
+  "docking": {
+    "engine": "pending",
+    "score": null,
+    "confidence": null,
+    "notes": "This config can visualize a ligand pose present in the PDB or a fetched SDF geometry. Add a docking adapter before treating it as a docked pose."
+  },
+  "future_skills": {
+    "boltz2": "Predict or refine protein/multimer structures when an approved Boltz-2 skill or endpoint is available.",
+    "rfdiffusion": "Design de novo binders against a selected protein pocket when an approved RFDiffusion skill or endpoint is available.",
+    "genmol": "Generate aspirin-like molecules before docking when an approved GenMol skill or endpoint is available.",
+    "openfold3": "Use the installed openfold3-nim skill for supported biomolecular structure prediction tasks."
+  },
+  "scientific_limits": [
+    "This case is for technical workflow validation only.",
+    "A predicted pose or favorable score does not prove binding affinity, efficacy, toxicity, safety, or clinical utility.",
+    "Experimental validation such as crystallography requires independent study design, controls, sample preparation, and expert review."
+  ]
+}

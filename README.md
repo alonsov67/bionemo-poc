@@ -1,122 +1,195 @@
 # BioNeMo PoC
 
-Proof of concept para ejecutar modelos científicos de NVIDIA BioNeMo mediante
-Python, NVIDIA-hosted NIM endpoints y Codex Agent Skills.
+Proof of concept para experimentar con modelos científicos NVIDIA BioNeMo/NIM,
+visualización proteína-ligando y adaptadores de predicción como OpenFold3.
 
-## Objetivo
+Este proyecto está pensado como un laboratorio local reproducible: una persona
+puede clonar el repositorio, crear un ambiente Conda, registrar su API key de
+NVIDIA de forma segura, abrir una app Streamlit y probar casos públicos como
+aspirina o ibuprofeno con COX-2.
 
-Construir una base reproducible y segura para experimentar con modelos BioNeMo,
-comenzando con predicción estructural de proteínas mediante OpenFold3.
+> Este repositorio es experimental. No es un sistema clínico, no valida
+> terapias y no debe usarse para diagnóstico, tratamiento, seguridad,
+> toxicidad, eficacia ni toma de decisiones clínicas.
 
-Este repositorio es actualmente un entorno de investigación y validación
-técnica. No es un sistema clínico ni un pipeline productivo de descubrimiento
-de fármacos.
+## Capturas de la app
 
-## Estado actual
+Pestaña para casos proteína-ligando:
 
-La integración inicial está funcionando.
+![BioNeMo Workbench docking](docs/images/workbench-docking.jpg)
 
-Se completaron los siguientes hitos:
+Pestaña para adaptadores BioNeMo/OpenFold3:
 
-- Proyecto creado en `/Users/alonsov/Projectos/bionemo-poc`.
-- Entorno Conda utilizado: `salud_ai`.
-- VS Code configurado para abrir el proyecto.
-- Cliente Python `requests` instalado.
-- API key de NVIDIA almacenada localmente en `.env`.
-- Script de prueba OpenFold3 creado.
-- Llamada al endpoint hospedado de NVIDIA ejecutada correctamente.
-- Respuesta JSON y estructura PDB generadas.
-- Codex CLI instalado.
-- BioNeMo Agent Skill `openfold3-nim` instalado para Codex.
-- Skill validado en `.agents/skills/openfold3-nim`.
+![BioNeMo Workbench skills](docs/images/workbench-skills.jpg)
 
-## Componentes
+## Que permite hacer
 
-### Runtime Python
+- Descargar entradas públicas desde RCSB/PubChem para casos proteína-ligando.
+- Visualizar estructuras y poses en una vista HTML interactiva.
+- Guardar cada ejecución en un directorio único, sin sobrescribir resultados.
+- Preservar metadatos, checksums, respuestas crudas, estructuras y métricas.
+- Construir solicitudes OpenFold3 desde una interfaz Streamlit.
+- Ejecutar OpenFold3 hospedado en NVIDIA solo con aprobación explícita.
+- Extender el flujo con futuros adaptadores como Boltz2, RFDiffusion, GenMol,
+  DiffDock o AutoDock Vina.
 
-El proyecto utiliza el entorno Conda:
-
-```text
-salud_ai
-```
-
-No se utiliza `.venv`.
-
-### BioNeMo model
-
-Modelo utilizado inicialmente:
-
-```text
-OpenFold3
-```
-
-Modalidad actual:
-
-```text
-NVIDIA-hosted NIM endpoint
-```
-
-### Codex Agent Skill
-
-Skill instalado:
-
-```text
-.agents/skills/openfold3-nim/
-```
-
-El skill puede invocarse en Codex mediante:
-
-```text
-$openfold3-nim
-```
-
-## Estructura del proyecto
+## Estructura del repositorio
 
 ```text
 bionemo-poc/
 ├── .agents/
 │   └── skills/
 │       └── openfold3-nim/
-│           └── SKILL.md
-├── artifacts/
-│   └── openfold3-smoke-test/
-│       ├── response.json
-│       └── openfold3_structure_1.pdb
+├── configs/
+│   ├── aspirin_cox2_case.json
+│   └── ibuprofen_cox2_case.json
+├── docs/
+│   ├── docking_pipeline.md
+│   ├── workbench_app.md
+│   └── images/
 ├── src/
+│   ├── bionemo_workbench_app.py
+│   ├── dock_visual_pipeline.py
+│   ├── openfold3_adapter.py
 │   └── openfold3_smoke.py
-├── .env
 ├── .gitignore
 ├── AGENTS.md
-└── README.md
+├── README.md
+└── skills-lock.json
 ```
 
-El contenido exacto de `artifacts/` puede variar entre ejecuciones.
+`artifacts/` y `.env` no deben subirse a Git. El proyecto ya los ignora con
+`.gitignore`.
 
-## Preparación del entorno
+## Prerequisitos
 
-Abrir una terminal y ejecutar:
+Instala o ten disponible:
+
+1. Git.
+2. Anaconda o Miniconda.
+3. Un editor como VS Code, opcional.
+4. Una cuenta NVIDIA/NGC para usar endpoints hospedados de NVIDIA.
+5. Una API key NGC/NVIDIA si vas a ejecutar OpenFold3 hospedado.
+
+Referencias oficiales útiles:
+
+- NVIDIA NGC API keys: <https://org.ngc.nvidia.com/setup/api-keys>
+- NVIDIA NGC User Guide: <https://docs.nvidia.com/ngc/latest/ngc-user-guide.html>
+- NVIDIA Biology NIM catalog: <https://build.nvidia.com/explore/biology>
+- OpenFold3 NIM model card: <https://build.nvidia.com/openfold/openfold3/modelcard>
+
+## 1. Clonar el repositorio
+
+Escoge una carpeta dentro de tu home. Por ejemplo:
 
 ```bash
-cd /Users/alonsov/Projectos/bionemo-poc
+mkdir -p "$HOME/Projects"
+cd "$HOME/Projects"
+```
+
+Clona el repositorio. Reemplaza `<owner>` por el usuario u organización de
+GitHub donde esté publicado tu fork o copia:
+
+```bash
+git clone https://github.com/<owner>/bionemo-poc.git
+cd "$HOME/Projects/bionemo-poc"
+```
+
+Comprueba que estás en la raíz del proyecto:
+
+```bash
+pwd
+ls
+```
+
+Debes ver archivos como:
+
+```text
+README.md
+AGENTS.md
+src/
+configs/
+docs/
+```
+
+## 2. Crear el ambiente Conda
+
+Este proyecto usa Conda. No usa `.venv`.
+
+La convención del proyecto es llamar al ambiente:
+
+```text
+salud_ai
+```
+
+Crea el ambiente:
+
+```bash
+conda create -n salud_ai python=3.11 -y
+```
+
+Actívalo:
+
+```bash
 conda activate salud_ai
 ```
 
-Comprobar el intérprete:
+Comprueba que estás usando el Python del ambiente:
 
 ```bash
 which python
 python --version
 ```
 
-Cargar las variables locales:
+La ruta debe apuntar a algo parecido a:
 
-```bash
-set -a
-source .env
-set +a
+```text
+.../envs/salud_ai/bin/python
 ```
 
-Comprobar la presencia de la clave sin mostrar su valor:
+## 3. Instalar prerequisitos Python
+
+Instala las dependencias mínimas:
+
+```bash
+pip install requests streamlit
+```
+
+Comprueba que importan correctamente:
+
+```bash
+python -c "import requests, streamlit; print('ok')"
+```
+
+## 4. Crear una API key NVIDIA de forma segura
+
+Solo necesitas API key para llamadas hospedadas a NVIDIA, por ejemplo
+OpenFold3. La pestaña de docking que descarga datos públicos RCSB/PubChem no
+requiere `NGC_API_KEY`.
+
+Pasos generales:
+
+1. Entra a <https://ngc.nvidia.com/signin>.
+2. Ve a la zona de API keys: <https://org.ngc.nvidia.com/setup/api-keys>.
+3. Genera una Personal Key.
+4. Selecciona servicios compatibles con NGC Catalog y Public API Endpoints
+   cuando estén disponibles para tu cuenta.
+5. Copia la key una sola vez y guárdala en un gestor seguro de secretos.
+
+NVIDIA no vuelve a mostrar la key completa después de generarla. Si la pierdes,
+rota o crea una nueva.
+
+## 5. Registrar la API key sin exponerla
+
+Nunca pegues la API key en código, notebooks, Markdown, Git, prompts o logs.
+
+Opción recomendada para una terminal local:
+
+```bash
+export NGC_API_KEY="pega-tu-api-key-aqui"
+```
+
+Comprueba solo si existe, sin imprimir el valor:
 
 ```bash
 test -n "$NGC_API_KEY" \
@@ -124,203 +197,275 @@ test -n "$NGC_API_KEY" \
   || echo "NGC_API_KEY ausente"
 ```
 
-## Validación del script
-
-Validar sintaxis:
+Opción con archivo local `.env`, solo si entiendes el riesgo:
 
 ```bash
-python -m py_compile src/openfold3_smoke.py
+cat > .env <<'EOF'
+NGC_API_KEY=pega-tu-api-key-aqui
+EOF
 ```
 
-Validar dependencia HTTP:
+Antes de ejecutar la app o un script, carga ese archivo:
 
 ```bash
-python -c "import requests; print(requests.__version__)"
+set -a
+source .env
+set +a
 ```
 
-## Ejecutar el smoke test
+`.env` está ignorado por Git. No lo subas, no lo pegues y no lo compartas.
+
+## 6. Validar la instalación
+
+Desde la raíz del proyecto:
+
+```bash
+conda activate salud_ai
+python -m py_compile \
+  src/dock_visual_pipeline.py \
+  src/openfold3_adapter.py \
+  src/bionemo_workbench_app.py \
+  src/openfold3_smoke.py
+```
+
+Valida los JSON de ejemplo:
+
+```bash
+python -m json.tool configs/aspirin_cox2_case.json >/dev/null
+python -m json.tool configs/ibuprofen_cox2_case.json >/dev/null
+```
+
+## 7. Ejecutar la app Streamlit
+
+Con el ambiente activo:
+
+```bash
+conda activate salud_ai
+streamlit run src/bionemo_workbench_app.py
+```
+
+Streamlit mostrará una URL local parecida a:
+
+```text
+http://localhost:8501
+```
+
+Abre esa URL en el navegador.
+
+Si no quieres activar Conda manualmente:
+
+```bash
+conda run -n salud_ai streamlit run src/bionemo_workbench_app.py
+```
+
+## 8. Usar la pestaña Docking
+
+Esta pestaña sirve para visualizar casos públicos proteína-ligando.
+
+Flujo básico:
+
+1. Abre la app.
+2. Entra a la pestaña `Docking`.
+3. Escoge un preset:
+   - `Aspirin + COX-2`
+   - `Ibuprofen + COX-2`
+4. Revisa las fuentes externas que se van a descargar.
+5. Marca la casilla de aprobación para descargar datos públicos.
+6. Presiona `Fetch and visualize`.
+7. Revisa la visualización interactiva y los metadatos.
+
+Cada ejecución crea una carpeta nueva:
+
+```text
+artifacts/docking/<experiment-id>/
+```
+
+Dentro encontrarás:
+
+```text
+raw/
+views/
+request_metadata.json
+execution_metadata.json
+visualization_summary.json
+checksums.json
+```
+
+La visualización principal queda en:
+
+```text
+views/pose.html
+views/pose.svg
+```
+
+Si el ligando viene de un SDF externo y no de una pose experimental o calculada,
+el pipeline lo marca como:
+
+```text
+external_sdf_not_docked
+```
+
+Eso significa que se visualiza la molécula, pero no es una pose de docking real.
+
+## 9. Crear un caso nuevo sin programar
+
+En la pestaña `Docking`, cambia `Case source` a `Custom`.
+
+Completa:
+
+- `Protein name`: nombre humano de la proteína.
+- `RCSB PDB ID`: identificador público de RCSB, por ejemplo `5F19`.
+- `Ligand name`: nombre del ligando, por ejemplo `ibuprofen`.
+- `RCSB component ID`: código de componente, por ejemplo `IBP`.
+- `PubChem CID`: identificador PubChem, por ejemplo `3672`.
+
+Luego aprueba la descarga pública y ejecuta.
+
+La app genera una configuración JSON temporal bajo:
+
+```text
+configs/generated/
+```
+
+## 10. Usar la pestaña BioNeMo Skills
+
+Esta pestaña prepara solicitudes OpenFold3.
+
+Flujo básico:
+
+1. Entra a `BioNeMo Skills`.
+2. Confirma que `NGC_API_KEY` aparece como `available`.
+3. Escribe una secuencia de proteína.
+4. Escoge formato de salida:
+   - `pdb`
+   - `cif`
+5. Escoge número de muestras de difusión, entre 1 y 5.
+6. Opcionalmente agrega ligando:
+   - `CCD code`, por ejemplo `AIN`
+   - `SMILES`, por ejemplo aspirina:
+
+```text
+CC(=O)OC1=CC=CC=C1C(=O)O
+```
+
+7. Revisa el payload generado.
+8. Marca la aprobación explícita para enviar esa secuencia/ligando a NVIDIA.
+9. Ejecuta.
+
+Cada predicción OpenFold3 crea una carpeta nueva:
+
+```text
+artifacts/openfold3/<experiment-id>/
+```
+
+Allí se guarda:
+
+```text
+request_payload.json
+response.json
+metrics.json
+structures/
+views/
+execution_metadata.json
+checksums.json
+```
+
+## 11. Ejecutar el pipeline por CLI
+
+También puedes usar el pipeline sin Streamlit.
+
+Ejemplo aspirina/COX-2:
+
+```bash
+conda activate salud_ai
+python src/dock_visual_pipeline.py \
+  --case configs/aspirin_cox2_case.json \
+  --fetch \
+  --visualize
+```
+
+Ejemplo ibuprofeno/COX-2:
+
+```bash
+python src/dock_visual_pipeline.py \
+  --case configs/ibuprofen_cox2_case.json \
+  --fetch \
+  --visualize
+```
+
+`--fetch` hace llamadas externas a RCSB/PubChem. Úsalo solo con datos públicos
+o datos que tengas permiso de transmitir.
+
+## 12. Ejecutar el smoke test OpenFold3 original
+
+El smoke test original sigue disponible:
 
 ```bash
 python src/openfold3_smoke.py
 ```
 
-El script:
-
-1. Obtiene `NGC_API_KEY` del entorno.
-2. Construye un payload para OpenFold3.
-3. Invoca el endpoint hospedado de NVIDIA.
-4. Valida el estado HTTP.
-5. Guarda la respuesta JSON original.
-6. Extrae cada estructura retornada.
-7. Guarda la estructura como PDB o CIF.
-8. Reporta las métricas disponibles.
-
-## Artefactos esperados
-
-La prueba inicial genera artefactos bajo:
-
-```text
-artifacts/openfold3-smoke-test/
-```
-
-Archivos principales:
-
-```text
-response.json
-openfold3_structure_1.pdb
-```
-
-`response.json` conserva la respuesta original del servicio.
-
-El archivo PDB contiene la estructura retornada por OpenFold3.
-
-## Secuencia del smoke test
-
-La secuencia corta utilizada en la primera prueba es:
+Ese script usa la secuencia corta:
 
 ```text
 MKTVRQERLKSIVR
 ```
 
-Esta secuencia se utiliza únicamente para validar:
+Es solo una prueba técnica de API. No tiene interpretación biológica.
 
-- autenticación;
-- conectividad;
-- estructura del payload;
-- ejecución del endpoint;
-- procesamiento de la respuesta;
-- persistencia de artefactos.
+## 13. Como extender el proyecto
 
-El resultado no debe interpretarse como evidencia científica, diagnóstica,
-terapéutica o clínica.
+Formas simples de extenderlo:
 
-## Uso con Codex
+1. Agregar nuevos casos JSON en `configs/`.
+2. Crear nuevos adaptadores en `src/`.
+3. Conectar un motor de docking real, por ejemplo DiffDock o AutoDock Vina.
+4. Conectar generación molecular tipo GenMol.
+5. Conectar predicción estructural tipo Boltz2.
+6. Conectar diseño de binders tipo RFDiffusion.
+7. Agregar validadores automáticos de PDB/CIF/SDF.
+8. Agregar reportes reproducibles por experimento.
 
-Iniciar Codex desde la raíz del proyecto:
+Contrato recomendado para nuevos adaptadores:
 
-```bash
-codex -C /Users/alonsov/Projectos/bionemo-poc
-```
+- crear un directorio único por ejecución;
+- guardar request/input original;
+- guardar respuesta cruda;
+- guardar estructuras generadas;
+- guardar métricas;
+- guardar errores;
+- guardar checksums;
+- no sobrescribir artefactos anteriores;
+- no guardar secretos.
 
-Dentro de Codex, listar skills:
-
-```text
-/skills
-```
-
-Invocar explícitamente OpenFold3:
-
-```text
-Usa $openfold3-nim.
-```
-
-Codex debe leer `AGENTS.md` y `README.md` antes de modificar o ejecutar el
-proyecto.
-
-## Seguridad
-
-### Secretos
-
-La API key se almacena únicamente en:
-
-```text
-.env
-```
+## Seguridad y privacidad
 
 Reglas obligatorias:
 
-- No incluir `.env` en Git.
-- No imprimir el contenido de `.env`.
-- No copiar la API key a código, documentación, prompts o logs.
-- No guardar la API key en `response.json`.
-- Validar su presencia únicamente mediante una prueba booleana.
-- Rotar la clave si existe sospecha de exposición.
+- No subas `.env`.
+- No imprimas `NGC_API_KEY`.
+- No pegues credenciales en issues, commits, notebooks o prompts.
+- No transmitas datos personales, clínicos, propietarios o genómicos
+  identificables sin evaluación de seguridad, privacidad y permisos.
+- Trata las predicciones como hipótesis computacionales.
 
-### Datos
+## Licencias y terminos
 
-No enviar al endpoint hospedado:
+El skill local OpenFold3 declara:
 
-- datos personales;
-- datos clínicos;
-- PHI;
-- datos genómicos identificables;
-- secuencias propietarias;
-- activos de investigación confidenciales;
+```text
+Apache-2.0 AND CC-BY-4.0
+```
 
-sin una evaluación contractual, de privacidad, seguridad, residencia,
-retención y transferencia internacional de datos.
+Los modelos, endpoints, contenedores, datos y servicios de NVIDIA/BioNeMo/NGC
+pueden tener términos adicionales. Antes de uso comercial o redistribución,
+revisa los términos oficiales de NVIDIA y de cada modelo/dataset.
 
-## Reproducibilidad
+## Limitaciones cientificas
 
-Cada experimento futuro debería registrar:
-
-- identificador del experimento;
-- fecha y hora;
-- modelo y versión;
-- skill y versión;
-- endpoint utilizado;
-- secuencia o input;
-- hash del input;
-- parámetros;
-- seed, cuando aplique;
-- respuesta original;
-- archivos PDB, CIF, SDF, FASTA, A3M o JSON;
-- métricas de confianza;
-- código de salida;
-- duración;
-- errores;
-- interpretación científica humana.
-
-## Criterios de finalización de una ejecución
-
-Una ejecución se considera técnicamente completa cuando:
-
-1. La solicitud HTTP termina correctamente.
-2. La respuesta contiene JSON válido.
-3. La estructura esperada de la respuesta es válida.
-4. Se retorna al menos una estructura.
-5. Los archivos de estructura no están vacíos.
-6. La respuesta original queda preservada.
-7. Las métricas disponibles quedan reportadas.
-8. No se exponen secretos.
-9. Las limitaciones científicas quedan documentadas.
-
-## Roadmap
-
-Próximos pasos previstos:
-
-1. Ejecutar y validar OpenFold3 desde Codex.
-2. Separar configuración, payload y lógica HTTP.
-3. Añadir identificadores únicos por experimento.
-4. Evitar sobrescritura accidental de resultados.
-5. Registrar metadatos de reproducibilidad.
-6. Añadir validaciones automáticas de PDB/CIF.
-7. Probar una proteína pública con referencia estructural conocida.
-8. Comparar resultados con una estructura experimental pública.
-9. Evaluar Boltz-2 para una validación independiente.
-10. Evaluar DiffDock para docking proteína-ligando.
-11. Diseñar controles de seguridad y gobierno para datos sensibles.
-12. Evaluar NIM local antes de utilizar información confidencial.
-
-## Limitaciones actuales
-
-- Es un proof of concept.
-- Usa una secuencia corta de prueba.
-- No existe todavía un conjunto de benchmarking.
-- No se ha validado precisión científica.
-- No se ha implementado control formal de costos.
-- No se ha implementado observabilidad centralizada.
-- No se ha implementado gestión empresarial de secretos.
-- No se ha desplegado un NIM local.
-- No se ha realizado validación clínica.
-- Ningún resultado debe utilizarse para toma de decisiones clínicas.
-
-## Principio científico
-
-Una estructura predicha o una métrica favorable no demuestra por sí sola:
+Una estructura predicha, pose visualizada o métrica favorable no demuestra:
 
 - función biológica;
-- afinidad;
+- afinidad de unión;
 - eficacia;
 - toxicidad;
 - seguridad;
@@ -329,3 +474,10 @@ Una estructura predicha o una métrica favorable no demuestra por sí sola:
 
 Los resultados computacionales deben tratarse como hipótesis que requieren
 validación independiente y revisión científica humana.
+
+## Nota sobre IA generativa
+
+Este proyecto fue estructurado, documentado y extendido con asistencia de IA
+generativa usando Codex basado en GPT-5, con nivel alto de razonamiento. La
+responsabilidad de revisar, validar, auditar y usar el código de forma segura
+permanece en la persona o equipo que lo ejecute.

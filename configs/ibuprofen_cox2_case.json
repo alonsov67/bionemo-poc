@@ -1,0 +1,35 @@
+
+{
+  "case_id": "ibuprofen-cox2",
+  "title": "Ibuprofen docking to COX-2",
+  "description": "Public proof-of-concept case for visualizing ibuprofen or ibuprofen-like ligand poses against COX-2/PTGS2. This is not a clinical or therapeutic claim.",
+  "protein": {
+    "name": "COX-2 / PTGS2",
+    "source": "rcsb_pdb",
+    "pdb_id": "5F19",
+    "notes": "This keeps the same public COX-2 structure used by the aspirin example. Replace with a better ibuprofen-bound COX-2 PDB ID if selected later."
+  },
+  "ligand": {
+    "name": "ibuprofen",
+    "component_id": "IBP",
+    "pubchem_cid": 3672,
+    "notes": "IBP is the common RCSB chemical component code for ibuprofen. PubChem CID 3672 is ibuprofen."
+  },
+  "docking": {
+    "engine": "pending",
+    "score": null,
+    "confidence": null,
+    "notes": "This config can visualize a ligand pose present in the PDB or a fetched SDF geometry. Add a docking adapter before treating it as a docked pose."
+  },
+  "future_skills": {
+    "boltz2": "Predict or refine protein/multimer structures when an approved Boltz-2 skill or endpoint is available.",
+    "rfdiffusion": "Design de novo binders against a selected protein pocket when an approved RFDiffusion skill or endpoint is available.",
+    "genmol": "Generate ibuprofen-like molecules before docking when an approved GenMol skill or endpoint is available.",
+    "openfold3": "Use the installed openfold3-nim skill for supported biomolecular structure prediction tasks."
+  },
+  "scientific_limits": [
+    "This case is for technical workflow validation only.",
+    "A predicted pose or favorable score does not prove binding affinity, efficacy, toxicity, safety, or clinical utility.",
+    "Experimental validation such as crystallography requires independent study design, controls, sample preparation, and expert review."
+  ]
+}
