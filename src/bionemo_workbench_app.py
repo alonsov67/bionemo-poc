@@ -37,8 +37,28 @@ class Preset:
 
 
 PRESETS = [
-    Preset("Aspirin + COX-2", CONFIG_DIR / "aspirin_cox2_case.json"),
-    Preset("Ibuprofen + COX-2", CONFIG_DIR / "ibuprofen_cox2_case.json"),
+    Preset("Aspirina + COX-2", CONFIG_DIR / "aspirin_cox2_case.json"),
+    Preset("Ibuprofeno + COX-2", CONFIG_DIR / "ibuprofen_cox2_case.json"),
+    Preset(
+        "Estradiol + receptor estrogenico alfa",
+        CONFIG_DIR / "estradiol_estrogen_receptor_case.json",
+    ),
+    Preset(
+        "Dexametasona + receptor glucocorticoide",
+        CONFIG_DIR / "dexamethasone_glucocorticoid_receptor_case.json",
+    ),
+    Preset(
+        "Cafeina + receptor de adenosina A2A",
+        CONFIG_DIR / "caffeine_adenosine_a2a_receptor_case.json",
+    ),
+    Preset(
+        "Ligando relacionado con metilfenidato + transportador de dopamina",
+        CONFIG_DIR / "methylphenidate_dopamine_transporter_case.json",
+    ),
+    Preset(
+        "Cocaina + transportador de dopamina",
+        CONFIG_DIR / "cocaine_dopamine_transporter_case.json",
+    ),
 ]
 
 
@@ -54,6 +74,24 @@ def user_safe_path(path: Path | str) -> str:
 
 def load_json(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def translate_status(status: str) -> str:
+    return {
+        "succeeded": "completado",
+        "failed": "fallido",
+        "running": "en ejecucion",
+        "unknown": "desconocido",
+    }.get(status, status)
+
+
+def translate_pose_source(source: str) -> str:
+    return {
+        "protein_hetatm_pose": "pose incluida en el PDB",
+        "external_sdf_not_docked": "SDF externo, no dockeado",
+        "missing_ligand_pose": "pose de ligando ausente",
+        "unknown": "desconocida",
+    }.get(source, source)
 
 
 def save_generated_config(config: dict[str, Any]) -> Path:
@@ -134,7 +172,7 @@ def display_experiment(experiment_dir: Path) -> None:
     st.subheader(experiment_dir.name)
     if execution:
         status = execution.get("status", "unknown")
-        st.metric("Status", status)
+        st.metric("Estado", translate_status(str(status)))
         if execution.get("error"):
             st.error(
                 f"{execution['error'].get('type')}: "
@@ -143,22 +181,25 @@ def display_experiment(experiment_dir: Path) -> None:
 
     if summary:
         c1, c2, c3 = st.columns(3)
-        c1.metric("Protein points", summary.get("protein_residue_points", 0))
-        c2.metric("Ligand atoms", summary.get("ligand_atoms", 0))
-        c3.metric("Pose source", summary.get("pose_source", "unknown"))
+        c1.metric("Puntos de proteina", summary.get("protein_residue_points", 0))
+        c2.metric("Atomos del ligando", summary.get("ligand_atoms", 0))
+        c3.metric(
+            "Fuente de pose",
+            translate_pose_source(str(summary.get("pose_source", "unknown"))),
+        )
 
     if html_path.exists():
-        st.caption("Interactive view")
+        st.caption("Vista interactiva")
         components.html(html_path.read_text(encoding="utf-8"), height=780, scrolling=False)
     elif svg_path.exists():
-        st.caption("Static SVG view")
+        st.caption("Vista SVG estatica")
         st.image(str(svg_path))
     else:
-        st.info("No visualization output found for this experiment.")
+        st.info("No se encontro una visualizacion para este experimento.")
 
-    with st.expander("Execution metadata"):
+    with st.expander("Metadatos de ejecucion"):
         st.json(execution or {})
-    with st.expander("Visualization summary"):
+    with st.expander("Resumen de visualizacion"):
         st.json(summary or {})
 
 
@@ -170,13 +211,13 @@ def preset_config(label: str) -> dict[str, Any]:
 
 
 def build_custom_config() -> dict[str, Any]:
-    st.write("Create a public protein-ligand case without editing JSON by hand.")
+    st.write("Crea un caso publico proteina-ligando sin editar JSON a mano.")
     c1, c2 = st.columns(2)
-    protein_name = c1.text_input("Protein name", "COX-2 / PTGS2")
+    protein_name = c1.text_input("Nombre de la proteina", "COX-2 / PTGS2")
     pdb_id = c2.text_input("RCSB PDB ID", "5F19").strip().upper()
 
     c3, c4, c5 = st.columns(3)
-    ligand_name = c3.text_input("Ligand name", "ibuprofen").strip().lower()
+    ligand_name = c3.text_input("Nombre del ligando", "ibuprofen").strip().lower()
     component_id = c4.text_input("RCSB component ID", "IBP").strip().upper()
     pubchem_cid = c5.text_input("PubChem CID", "3672").strip()
 
@@ -210,12 +251,37 @@ def build_custom_config() -> dict[str, Any]:
 
 
 def docking_tab() -> None:
-    st.header("Protein-ligand visualization")
-    st.caption("Fetch public RCSB/PubChem inputs, preserve metadata, and view the pose.")
+    st.header("Visualizacion proteina-ligando")
+    st.caption("Descarga entradas publicas RCSB/PubChem, conserva metadatos y visualiza la pose.")
+
+    with st.expander("Como se registran y descargan los presets", expanded=False):
+        st.write(
+            "Cada preset es un archivo JSON dentro de `configs/`. Un preset "
+            "declara un PDB ID publico de RCSB para la proteina/receptor y un "
+            "component ID del ligando y/o un PubChem CID. La app no descarga "
+            "nada hasta que apruebes la ejecucion con la casilla de abajo."
+        )
+        st.code(
+            "\n".join(
+                [
+                    "configs/aspirin_cox2_case.json",
+                    "configs/estradiol_estrogen_receptor_case.json",
+                    "configs/caffeine_adenosine_a2a_receptor_case.json",
+                ]
+            ),
+            language="text",
+        )
+        st.write(
+            "Para agregar un caso nuevo, copia un archivo de configuracion, "
+            "cambia `case_id`, `title`, `protein.pdb_id`, "
+            "`ligand.component_id` y opcionalmente `ligand.pubchem_cid`; luego "
+            "registralo en `PRESETS` dentro de "
+            "`src/bionemo_workbench_app.py`."
+        )
 
     mode = st.radio(
-        "Case source",
-        ["Preset", "Custom"],
+        "Origen del caso",
+        ["Preset", "Personalizado"],
         index=0,
         horizontal=True,
     )
@@ -229,31 +295,31 @@ def docking_tab() -> None:
         config = build_custom_config()
         config_path = None
 
-    with st.expander("Case configuration", expanded=False):
+    with st.expander("Configuracion del caso", expanded=False):
         st.json(config)
 
     urls = source_urls(config)
-    with st.expander("External sources", expanded=True):
+    with st.expander("Fuentes externas", expanded=True):
         if urls:
             for key, value in urls.items():
                 st.code(f"{key}: {value}", language="text")
         else:
-            st.warning("No downloadable public sources are configured.")
+            st.warning("No hay fuentes publicas descargables configuradas.")
 
     approve_fetch = st.checkbox(
-        "I approve downloading public structural data from RCSB/PubChem for this run.",
+        "Apruebo descargar datos estructurales publicos desde RCSB/PubChem para esta ejecucion.",
         value=False,
     )
-    run_button = st.button("Fetch and visualize", type="primary", disabled=not approve_fetch)
+    run_button = st.button("Descargar y visualizar", type="primary", disabled=not approve_fetch)
 
     if run_button:
-        with st.status("Running visual pipeline...", expanded=True) as status:
-            st.write("Validating case configuration")
+        with st.status("Ejecutando pipeline visual...", expanded=True) as status:
+            st.write("Validando configuracion del caso")
             try:
                 validate_config(config, fetch_requested=True)
-                st.write("Creating non-destructive experiment directory")
-                st.write("Downloading public inputs")
-                st.write("Rendering SVG and HTML views")
+                st.write("Creando directorio de experimento no destructivo")
+                st.write("Descargando entradas publicas")
+                st.write("Renderizando vistas SVG y HTML")
                 saved_config_path = config_path or save_generated_config(config)
                 experiment_dir, execution = run_visual_case(
                     config,
@@ -261,53 +327,53 @@ def docking_tab() -> None:
                     fetch_requested=True,
                 )
             except Exception as exc:
-                status.update(label="Pipeline failed", state="error")
+                status.update(label="El pipeline fallo", state="error")
                 st.error(f"{type(exc).__name__}: {exc}")
             else:
-                status.update(label="Pipeline completed", state="complete")
-                st.success(f"Experiment created: {experiment_dir}")
+                status.update(label="Pipeline completado", state="complete")
+                st.success(f"Experimento creado: {experiment_dir}")
                 display_experiment(experiment_dir)
 
     st.divider()
     experiments = list_experiments()
     if experiments:
         selected = st.selectbox(
-            "Open previous experiment",
+            "Abrir experimento anterior",
             experiments,
             format_func=lambda path: path.name,
         )
         display_experiment(selected)
     else:
-        st.info("No docking experiments yet.")
+        st.info("Todavia no hay experimentos de docking.")
 
 
 def openfold3_tab() -> None:
-    st.header("OpenFold3 adapter")
-    st.caption("Use the installed BioNeMo OpenFold3 skill pattern with explicit approval.")
+    st.header("Adaptador OpenFold3")
+    st.caption("Usa el patron del skill BioNeMo OpenFold3 instalado, siempre con aprobacion explicita.")
 
     key_available = bool(os.getenv("NGC_API_KEY"))
-    st.metric("NGC_API_KEY", "available" if key_available else "missing")
-    st.write("Create a hosted OpenFold3 prediction request and save it in a unique experiment directory.")
+    st.metric("NGC_API_KEY", "disponible" if key_available else "ausente")
+    st.write("Crea una solicitud OpenFold3 hospedada y guardala en un directorio unico de experimento.")
 
     c1, c2, c3 = st.columns(3)
-    output_format = c1.selectbox("Output format", ["pdb", "cif"], index=0)
-    diffusion_samples = c2.number_input("Diffusion samples", min_value=1, max_value=5, value=1, step=1)
-    label = c3.text_input("Experiment label", "openfold3-protein-ligand")
+    output_format = c1.selectbox("Formato de salida", ["pdb", "cif"], index=0)
+    diffusion_samples = c2.number_input("Muestras de difusion", min_value=1, max_value=5, value=1, step=1)
+    label = c3.text_input("Etiqueta del experimento", "openfold3-proteina-ligando")
 
     sequence = st.text_area(
-        "Protein sequence",
+        "Secuencia de proteina",
         value="MKTVRQERLKSIVR",
         height=110,
     )
-    ligand_kind = st.radio("Ligand input", ["None", "CCD code", "SMILES"], horizontal=True)
+    ligand_kind = st.radio("Entrada del ligando", ["Ninguno", "CCD code", "SMILES"], horizontal=True)
     ligand_value = ""
     if ligand_kind == "CCD code":
-        ligand_value = st.text_input("Ligand CCD code", "AIN")
+        ligand_value = st.text_input("Codigo CCD del ligando", "AIN")
     elif ligand_kind == "SMILES":
-        ligand_value = st.text_input("Ligand SMILES", "CC(=O)OC1=CC=CC=C1C(=O)O")
+        ligand_value = st.text_input("SMILES del ligando", "CC(=O)OC1=CC=CC=C1C(=O)O")
 
-    effective_ligand_kind = "CCD code" if ligand_kind == "None" else ligand_kind
-    effective_ligand_value = "" if ligand_kind == "None" else ligand_value
+    effective_ligand_kind = "CCD code" if ligand_kind == "Ninguno" else ligand_kind
+    effective_ligand_value = "" if ligand_kind == "Ninguno" else ligand_value
     try:
         payload = build_payload(
             sequence=sequence,
@@ -320,27 +386,27 @@ def openfold3_tab() -> None:
         payload = None
         st.error(str(exc))
     else:
-        with st.expander("OpenFold3 request payload", expanded=False):
+        with st.expander("Payload de solicitud OpenFold3", expanded=False):
             st.json(payload)
 
     approve_nvidia = st.checkbox(
-        "I approve transmitting this sequence/ligand to the hosted NVIDIA OpenFold3 endpoint.",
+        "Apruebo transmitir esta secuencia/ligando al endpoint hospedado NVIDIA OpenFold3.",
         value=False,
     )
     can_run = approve_nvidia and key_available and payload is not None
-    if st.button("Run hosted OpenFold3 prediction", disabled=not can_run, type="primary"):
-        with st.status("Running hosted OpenFold3 prediction...", expanded=True) as status:
-            st.write("Saving request payload")
-            st.write("Calling hosted NVIDIA endpoint")
-            st.write("Preserving raw response and structures")
+    if st.button("Ejecutar prediccion OpenFold3 hospedada", disabled=not can_run, type="primary"):
+        with st.status("Ejecutando prediccion OpenFold3 hospedada...", expanded=True) as status:
+            st.write("Guardando payload de solicitud")
+            st.write("Llamando endpoint hospedado NVIDIA")
+            st.write("Preservando respuesta cruda y estructuras")
             try:
                 experiment_dir, execution = run_hosted_prediction(payload, label=label)
             except Exception as exc:
-                status.update(label="OpenFold3 prediction failed", state="error")
+                status.update(label="La prediccion OpenFold3 fallo", state="error")
                 st.error(f"{type(exc).__name__}: {exc}")
             else:
-                status.update(label="OpenFold3 prediction completed", state="complete")
-                st.success(f"Experiment created: {experiment_dir}")
+                status.update(label="Prediccion OpenFold3 completada", state="complete")
+                st.success(f"Experimento creado: {experiment_dir}")
                 st.json(execution.get("metrics", []))
                 visualization = execution.get("visualization")
                 if visualization and Path(visualization["html"]).exists():
@@ -350,33 +416,33 @@ def openfold3_tab() -> None:
                         scrolling=False,
                     )
 
-    st.subheader("Planned model adapters")
+    st.subheader("Adaptadores de modelos planificados")
     st.table(
         [
             {
                 "adapter": "OpenFold3",
-                "status": "installed skill",
-                "role": "Protein, ligand, DNA/RNA, or complex prediction",
+                "estado": "skill instalado",
+                "funcion": "Prediccion de proteina, ligando, DNA/RNA o complejo",
             },
             {
                 "adapter": "Boltz2",
-                "status": "planned",
-                "role": "Protein or complex structure prediction",
+                "estado": "planificado",
+                "funcion": "Prediccion de estructura de proteina o complejo",
             },
             {
                 "adapter": "RFDiffusion",
-                "status": "planned",
-                "role": "De novo binder design",
+                "estado": "planificado",
+                "funcion": "Diseno de binders de novo",
             },
             {
                 "adapter": "GenMol",
-                "status": "planned",
-                "role": "Generate aspirin/ibuprofen-like molecules",
+                "estado": "planificado",
+                "funcion": "Generar moleculas similares a aspirina/ibuprofeno",
             },
             {
                 "adapter": "DiffDock/Vina",
-                "status": "planned",
-                "role": "Docking pose generation and scoring",
+                "estado": "planificado",
+                "funcion": "Generacion y scoring de poses de docking",
             },
         ]
     )
@@ -389,16 +455,16 @@ def main() -> None:
         layout="wide",
     )
     st.title("BioNeMo PoC Workbench")
-    st.caption("Research workflow UI for public protein-ligand cases and BioNeMo adapters.")
+    st.caption("Interfaz de investigacion para casos publicos proteina-ligando y adaptadores BioNeMo.")
 
     with st.sidebar:
-        st.subheader("Runtime")
+        st.subheader("Entorno")
         st.code(user_safe_path(ROOT), language="text")
         st.write(f"Python: `{user_safe_path(sys.executable)}`")
-        st.write(f"NGC_API_KEY: `{'available' if os.getenv('NGC_API_KEY') else 'missing'}`")
-        st.write("No `.env` contents are read by this app.")
+        st.write(f"NGC_API_KEY: `{'disponible' if os.getenv('NGC_API_KEY') else 'ausente'}`")
+        st.write("Esta app no lee el contenido de `.env`.")
 
-    tabs = st.tabs(["Docking", "BioNeMo Skills"])
+    tabs = st.tabs(["Docking", "Skills BioNeMo"])
     with tabs[0]:
         docking_tab()
     with tabs[1]:
@@ -406,8 +472,9 @@ def main() -> None:
 
     st.divider()
     st.caption(
-        "Research use only. Computational outputs are hypotheses and are not "
-        "diagnostic, therapeutic, clinically validated, or experimental proof."
+        "Uso exclusivo de investigacion. Los resultados computacionales son "
+        "hipotesis, no diagnostico, terapia, validacion clinica ni prueba "
+        "experimental."
     )
 
 

@@ -1,0 +1,28 @@
+{
+  "case_id": "methylphenidate-dopamine-transporter",
+  "title": "Methylphenidate analog binding to dopamine transporter",
+  "category": "Stimulant-related transporter examples",
+  "description": "Public proof-of-concept case for visualizing a methylphenidate-related ligand with dopamine transporter. This is not a prescribing, consumption, safety, or efficacy claim.",
+  "protein": {
+    "name": "Dopamine transporter",
+    "source": "rcsb_pdb",
+    "pdb_id": "8Y2G",
+    "notes": "Public transporter structure useful for stimulant-related transporter visualization."
+  },
+  "ligand": {
+    "name": "methylphenidate-related ligand",
+    "component_id": "A1D5U",
+    "notes": "A1D5U is the ligand component used by this public RCSB structure. Use the RCSB ligand page to inspect exact stereochemistry and naming."
+  },
+  "docking": {
+    "engine": "pending",
+    "score": null,
+    "confidence": null,
+    "notes": "This preset visualizes public structural data. Add a docking adapter before treating any generated pose as a docking result."
+  },
+  "scientific_limits": [
+    "This case is for technical workflow validation only.",
+    "A visualized structure does not prove stimulant effect, abuse liability, safety, dose response, or clinical utility.",
+    "Transporter pharmacology requires independent experimental design and expert review."
+  ]
+}

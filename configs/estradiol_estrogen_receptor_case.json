@@ -1,0 +1,29 @@
+{
+  "case_id": "estradiol-estrogen-receptor-alpha",
+  "title": "Estradiol binding to estrogen receptor alpha",
+  "category": "Hormones and nuclear receptors",
+  "description": "Public proof-of-concept case for visualizing 17 beta-estradiol with estrogen receptor alpha. This is not a clinical, endocrine, reproductive, or therapeutic claim.",
+  "protein": {
+    "name": "Estrogen receptor alpha ligand-binding domain",
+    "source": "rcsb_pdb",
+    "pdb_id": "1ERE",
+    "notes": "Public RCSB structure commonly used as an estrogen receptor alpha/estradiol teaching example."
+  },
+  "ligand": {
+    "name": "17 beta-estradiol",
+    "component_id": "EST",
+    "pubchem_cid": 5757,
+    "notes": "EST is the RCSB chemical component code used for estradiol in many structural entries. PubChem CID 5757 is estradiol."
+  },
+  "docking": {
+    "engine": "pending",
+    "score": null,
+    "confidence": null,
+    "notes": "This preset visualizes public structural data. Add a docking adapter before treating any generated pose as a docking result."
+  },
+  "scientific_limits": [
+    "This case is for technical workflow validation only.",
+    "A visualized structure does not prove endocrine effect, efficacy, toxicity, safety, dose response, or clinical utility.",
+    "Hormone receptor biology requires independent experimental design and expert review."
+  ]
+}

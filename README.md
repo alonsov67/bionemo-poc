@@ -25,6 +25,8 @@ Pestaña para adaptadores BioNeMo/OpenFold3:
 ## Que permite hacer
 
 - Descargar entradas públicas desde RCSB/PubChem para casos proteína-ligando.
+- Explorar presets de antiinflamatorios, hormonas/receptores y ejemplos
+  relacionados con estimulantes/receptores o transportadores.
 - Visualizar estructuras y poses en una vista HTML interactiva.
 - Guardar cada ejecución en un directorio único, sin sobrescribir resultados.
 - Preservar metadatos, checksums, respuestas crudas, estructuras y métricas.
@@ -231,8 +233,9 @@ python -m py_compile \
 Valida los JSON de ejemplo:
 
 ```bash
-python -m json.tool configs/aspirin_cox2_case.json >/dev/null
-python -m json.tool configs/ibuprofen_cox2_case.json >/dev/null
+for file in configs/*.json; do
+  python -m json.tool "$file" >/dev/null
+done
 ```
 
 ## 7. Ejecutar la app Streamlit
@@ -269,6 +272,11 @@ Flujo básico:
 3. Escoge un preset:
    - `Aspirin + COX-2`
    - `Ibuprofen + COX-2`
+   - `Estradiol + estrogen receptor alpha`
+   - `Dexamethasone + glucocorticoid receptor`
+   - `Caffeine + adenosine A2A receptor`
+   - `Methylphenidate-related ligand + dopamine transporter`
+   - `Cocaine + dopamine transporter`
 4. Revisa las fuentes externas que se van a descargar.
 5. Marca la casilla de aprobación para descargar datos públicos.
 6. Presiona `Fetch and visualize`.
@@ -327,7 +335,55 @@ La app genera una configuración JSON temporal bajo:
 configs/generated/
 ```
 
-## 10. Usar la pestaña BioNeMo Skills
+## 10. Registrar un preset permanente
+
+Si quieres que un caso aparezca siempre en el listado de la app:
+
+1. Copia un JSON existente:
+
+```bash
+cp configs/aspirin_cox2_case.json configs/mi_ligando_mi_receptor_case.json
+```
+
+2. Edita estos campos:
+
+```json
+{
+  "case_id": "mi-ligando-mi-receptor",
+  "title": "Mi ligando binding to mi receptor",
+  "category": "Mi categoria",
+  "protein": {
+    "name": "Nombre del receptor",
+    "source": "rcsb_pdb",
+    "pdb_id": "PDB1"
+  },
+  "ligand": {
+    "name": "nombre del ligando",
+    "component_id": "ABC",
+    "pubchem_cid": 12345
+  }
+}
+```
+
+3. Registra el archivo en `src/bionemo_workbench_app.py`:
+
+```python
+PRESETS = [
+    Preset("Mi ligando + mi receptor", CONFIG_DIR / "mi_ligando_mi_receptor_case.json"),
+]
+```
+
+4. Reinicia Streamlit.
+
+La app descargará:
+
+- proteína/receptor desde RCSB usando `protein.pdb_id`;
+- ligando ideal desde RCSB usando `ligand.component_id`;
+- ligando 3D desde PubChem usando `ligand.pubchem_cid`, si está definido.
+
+No descargará nada hasta que marques la casilla de aprobación en la app.
+
+## 11. Usar la pestaña BioNeMo Skills
 
 Esta pestaña prepara solicitudes OpenFold3.
 
@@ -370,7 +426,7 @@ execution_metadata.json
 checksums.json
 ```
 
-## 11. Ejecutar el pipeline por CLI
+## 12. Ejecutar el pipeline por CLI
 
 También puedes usar el pipeline sin Streamlit.
 
@@ -396,7 +452,7 @@ python src/dock_visual_pipeline.py \
 `--fetch` hace llamadas externas a RCSB/PubChem. Úsalo solo con datos públicos
 o datos que tengas permiso de transmitir.
 
-## 12. Ejecutar el smoke test OpenFold3 original
+## 13. Ejecutar el smoke test OpenFold3 original
 
 El smoke test original sigue disponible:
 
@@ -412,7 +468,7 @@ MKTVRQERLKSIVR
 
 Es solo una prueba técnica de API. No tiene interpretación biológica.
 
-## 13. Como extender el proyecto
+## 14. Como extender el proyecto
 
 Formas simples de extenderlo:
 

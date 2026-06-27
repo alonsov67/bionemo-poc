@@ -1,0 +1,29 @@
+{
+  "case_id": "cocaine-dopamine-transporter",
+  "title": "Cocaine binding to dopamine transporter",
+  "category": "Stimulant-related transporter examples",
+  "description": "Public proof-of-concept case for visualizing cocaine with dopamine transporter. This is not a consumption, synthesis, abuse, safety, or efficacy claim.",
+  "protein": {
+    "name": "Dopamine transporter",
+    "source": "rcsb_pdb",
+    "pdb_id": "9EO4",
+    "notes": "Public transporter structure useful for stimulant-related transporter visualization."
+  },
+  "ligand": {
+    "name": "cocaine",
+    "component_id": "COC",
+    "pubchem_cid": 446220,
+    "notes": "COC is the common RCSB chemical component code for cocaine. PubChem CID 446220 is cocaine."
+  },
+  "docking": {
+    "engine": "pending",
+    "score": null,
+    "confidence": null,
+    "notes": "This preset visualizes public structural data. Add a docking adapter before treating any generated pose as a docking result."
+  },
+  "scientific_limits": [
+    "This case is for technical workflow validation only.",
+    "A visualized structure does not provide instructions for use, synthesis, abuse, safety, dose response, or clinical utility.",
+    "Transporter pharmacology and controlled-substance research require legal, ethical, and expert oversight."
+  ]
+}

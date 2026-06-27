@@ -1,0 +1,29 @@
+{
+  "case_id": "caffeine-adenosine-a2a-receptor",
+  "title": "Caffeine binding to adenosine A2A receptor",
+  "category": "Stimulant-related receptor examples",
+  "description": "Public proof-of-concept case for visualizing caffeine with the adenosine A2A receptor. This is not a clinical, behavioral, safety, or efficacy claim.",
+  "protein": {
+    "name": "Adenosine A2A receptor",
+    "source": "rcsb_pdb",
+    "pdb_id": "5MZP",
+    "notes": "Public GPCR structure useful for stimulant-related receptor visualization."
+  },
+  "ligand": {
+    "name": "caffeine",
+    "component_id": "CFF",
+    "pubchem_cid": 2519,
+    "notes": "CFF is the RCSB chemical component code for caffeine in structural entries. PubChem CID 2519 is caffeine."
+  },
+  "docking": {
+    "engine": "pending",
+    "score": null,
+    "confidence": null,
+    "notes": "This preset visualizes public structural data. Add a docking adapter before treating any generated pose as a docking result."
+  },
+  "scientific_limits": [
+    "This case is for technical workflow validation only.",
+    "A visualized structure does not prove stimulant effect, safety, dose response, behavior, or clinical utility.",
+    "GPCR pharmacology requires independent experimental design and expert review."
+  ]
+}

@@ -104,6 +104,11 @@ Esta pestaña sirve para casos proteina-ligando publicos.
 2. En `Preset`, elige:
    - `Aspirin + COX-2`
    - `Ibuprofen + COX-2`
+   - `Estradiol + estrogen receptor alpha`
+   - `Dexamethasone + glucocorticoid receptor`
+   - `Caffeine + adenosine A2A receptor`
+   - `Methylphenidate-related ligand + dopamine transporter`
+   - `Cocaine + dopamine transporter`
 3. Abre `External sources` y revisa las URLs.
 4. Marca:
 
@@ -162,6 +167,71 @@ El JSON generado se guarda bajo:
 ```text
 configs/generated/
 ```
+
+## Como registrar un preset en el listado
+
+Los presets permanentes son archivos JSON versionados en:
+
+```text
+configs/
+```
+
+Cada preset define:
+
+```json
+{
+  "case_id": "caffeine-adenosine-a2a-receptor",
+  "title": "Caffeine binding to adenosine A2A receptor",
+  "category": "Stimulant-related receptor examples",
+  "protein": {
+    "name": "Adenosine A2A receptor",
+    "source": "rcsb_pdb",
+    "pdb_id": "5MZP"
+  },
+  "ligand": {
+    "name": "caffeine",
+    "component_id": "CFF",
+    "pubchem_cid": 2519
+  }
+}
+```
+
+La app usa esos campos asi:
+
+- `protein.pdb_id`: descarga el archivo PDB desde RCSB.
+- `ligand.component_id`: descarga el SDF ideal del ligando desde RCSB.
+- `ligand.pubchem_cid`: descarga un SDF 3D desde PubChem, si está disponible.
+
+Para que aparezca en el desplegable, registra el archivo en:
+
+```text
+src/bionemo_workbench_app.py
+```
+
+Ejemplo:
+
+```python
+PRESETS = [
+    Preset(
+        "Caffeine + adenosine A2A receptor",
+        CONFIG_DIR / "caffeine_adenosine_a2a_receptor_case.json",
+    ),
+]
+```
+
+Despues reinicia Streamlit.
+
+## Presets incluidos
+
+| Categoria | Preset | Archivo |
+|---|---|---|
+| Anti-inflammatory examples | Aspirin + COX-2 | `configs/aspirin_cox2_case.json` |
+| Anti-inflammatory examples | Ibuprofen + COX-2 | `configs/ibuprofen_cox2_case.json` |
+| Hormones and nuclear receptors | Estradiol + estrogen receptor alpha | `configs/estradiol_estrogen_receptor_case.json` |
+| Hormones and nuclear receptors | Dexamethasone + glucocorticoid receptor | `configs/dexamethasone_glucocorticoid_receptor_case.json` |
+| Stimulant-related receptor examples | Caffeine + adenosine A2A receptor | `configs/caffeine_adenosine_a2a_receptor_case.json` |
+| Stimulant-related transporter examples | Methylphenidate-related ligand + dopamine transporter | `configs/methylphenidate_dopamine_transporter_case.json` |
+| Stimulant-related transporter examples | Cocaine + dopamine transporter | `configs/cocaine_dopamine_transporter_case.json` |
 
 ## Pestaña BioNeMo Skills
 

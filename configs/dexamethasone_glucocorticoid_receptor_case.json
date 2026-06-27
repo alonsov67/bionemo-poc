@@ -1,0 +1,29 @@
+{
+  "case_id": "dexamethasone-glucocorticoid-receptor",
+  "title": "Dexamethasone binding to glucocorticoid receptor",
+  "category": "Hormones and nuclear receptors",
+  "description": "Public proof-of-concept case for visualizing dexamethasone with the glucocorticoid receptor ligand-binding domain. This is not a clinical or therapeutic claim.",
+  "protein": {
+    "name": "Glucocorticoid receptor ligand-binding domain",
+    "source": "rcsb_pdb",
+    "pdb_id": "1M2Z",
+    "notes": "Public RCSB structure for glucocorticoid receptor ligand-binding domain examples."
+  },
+  "ligand": {
+    "name": "dexamethasone",
+    "component_id": "DEX",
+    "pubchem_cid": 5743,
+    "notes": "DEX is the common RCSB chemical component code for dexamethasone. PubChem CID 5743 is dexamethasone."
+  },
+  "docking": {
+    "engine": "pending",
+    "score": null,
+    "confidence": null,
+    "notes": "This preset visualizes public structural data. Add a docking adapter before treating any generated pose as a docking result."
+  },
+  "scientific_limits": [
+    "This case is for technical workflow validation only.",
+    "A visualized structure does not prove anti-inflammatory effect, toxicity, safety, dose response, or clinical utility.",
+    "Steroid receptor biology requires independent experimental design and expert review."
+  ]
+}
