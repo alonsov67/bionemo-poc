@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "openfold3-nim": {
+      "source": "NVIDIA-BioNeMo/bionemo-agent-toolkit",
+      "sourceType": "github",
+      "skillPath": "plugins/bionemo-agent-toolkit/skills/openfold3-nim/SKILL.md",
+      "computedHash": "1f525861dcc3871359768d43ea7c9662004dded042f2d81729d2f04a18d4b45a"
+    }
+  }
+}
